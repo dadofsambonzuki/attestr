@@ -32,6 +32,14 @@ npm ci --no-audit --no-fund
 npm run build
 
 log "rsyncing dist/ to ${WEB_ROOT}"
-sudo rsync -a --delete dist/ "${WEB_ROOT}/"
+# No sudo. The web root belongs to the deploy user, and this recipe runs from a
+# systemd oneshot with no TTY, so `sudo` there is not a prompt a person can
+# answer - it aborts with "pam_unix(sudo:auth): auth could not identify password
+# for [ubuntu]" and the site keeps serving the previous build. That is exactly how
+# the deployment for the Grimoire client failed after the host's sudo policy was
+# narrowed to a few NOPASSWD commands. Keep the recipe free of privilege it does
+# not need; if the web root ever stops being writable by the deploy user, that is
+# an ownership problem to fix on the host, not a reason to reach for sudo here.
+rsync -a --delete dist/ "${WEB_ROOT}/"
 
 log "deployed $(git rev-parse --short HEAD)"
