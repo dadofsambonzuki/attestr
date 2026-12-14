@@ -1,6 +1,7 @@
 import type { NostrEvent } from '@nostrify/nostrify';
 
 import { NoteContent } from '@/components/NoteContent';
+import { getAssertionDescription } from '@/lib/assertionDescription';
 import { encodeEventIdAsNevent, encodeNpub } from '@/lib/nostrEncodings';
 
 interface AssertionContentRendererProps {
@@ -26,12 +27,22 @@ export function AssertionContentRenderer({ event, mode = 'full' }: AssertionCont
   }
 
   if (mode === 'summary') {
-    const summary = event.content.trim();
+    const summary = getAssertionDescription(event) ?? event.content.trim();
 
     return (
-      <p className="text-sm text-muted-foreground break-words line-clamp-2">
+      <p className="whitespace-pre-wrap text-sm text-muted-foreground break-words line-clamp-2">
         {summary || 'No content'}
       </p>
+    );
+  }
+
+  const description = getAssertionDescription(event);
+
+  // Assertions whose payload lives in tags (NIP-85, listings, addresses) have no content
+  // to render, so show the human-readable description instead of an empty note.
+  if (description && !event.content.trim()) {
+    return (
+      <p className="whitespace-pre-wrap text-sm text-muted-foreground break-words">{description}</p>
     );
   }
 
