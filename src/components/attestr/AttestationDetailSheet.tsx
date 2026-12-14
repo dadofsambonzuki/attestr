@@ -58,6 +58,7 @@ export function AttestationDetailSheet({ attestation, assertion, children, onUpd
             assertion={assertion}
             onUpdated={onUpdated}
             initialSection={initialSection}
+            variant="dialog"
           />
         </div>
       </DialogContent>
