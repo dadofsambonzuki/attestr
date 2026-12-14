@@ -145,7 +145,7 @@ function AttestationCard({ event, assertion, onUpdated }: AttestationCardProps) 
 
       <CardContent className="space-y-4">
         <div className="space-y-3">
-          <p className="line-clamp-2 text-sm text-slate-700">{event.content.trim() || 'No attestation message.'}</p>
+          <p className="line-clamp-2 min-h-[2.5rem] text-sm text-slate-700">{event.content.trim()}</p>
 
           <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
             <div className="mb-2 flex flex-wrap items-center gap-2">

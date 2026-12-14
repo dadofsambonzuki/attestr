@@ -19,9 +19,13 @@ interface AssertionPreviewProps {
   event?: NostrEvent;
   fallbackLabel?: string;
   status?: AttestationStatus;
+  /** Render the encoded assertion pointer. Off in compact surfaces such as dialogs. */
+  showPointer?: boolean;
+  /** `summary` clips the assertion to a couple of lines; `full` renders it the way its kind wants. */
+  mode?: 'summary' | 'full';
 }
 
-export function AssertionPreview({ event, fallbackLabel = 'Assertion event unavailable', status }: AssertionPreviewProps) {
+export function AssertionPreview({ event, fallbackLabel = 'Assertion event unavailable', status, showPointer = true, mode = 'summary' }: AssertionPreviewProps) {
   const author = useAuthor(event?.pubkey);
   const authorName = event ? getNostrDisplayName(author.data?.metadata, event.pubkey) : 'Unknown author';
   const authorAvatar = event ? author.data?.metadata?.picture : undefined;
@@ -61,10 +65,12 @@ export function AssertionPreview({ event, fallbackLabel = 'Assertion event unava
           <Badge variant="outline" className="max-w-[45%] truncate text-[10px] font-medium">{formatKind(event.kind)}</Badge>
         </div>
 
-        <p className="font-mono break-all text-xs text-muted-foreground">{encodeEventPointer(event)}</p>
+        {showPointer ? (
+          <p className="font-mono break-all text-xs text-muted-foreground">{encodeEventPointer(event)}</p>
+        ) : null}
 
         <div className="rounded-md border bg-background p-3 text-sm">
-          <AssertionContentRenderer event={event} mode="summary" />
+          <AssertionContentRenderer event={event} mode={mode} />
         </div>
 
         <Button asChild variant="outline" size="sm" className="gap-2">

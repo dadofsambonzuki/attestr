@@ -1,7 +1,9 @@
 import type { NostrEvent } from '@nostrify/nostrify';
 
 import { NoteContent } from '@/components/NoteContent';
+import { getAssertionDescription, parseAssertionPayload } from '@/lib/assertionDescription';
 import { encodeEventIdAsNevent, encodeNpub } from '@/lib/nostrEncodings';
+import { AssertionPayloadView } from './AssertionPayloadView';
 
 interface AssertionContentRendererProps {
   event: NostrEvent;
@@ -25,13 +27,32 @@ export function AssertionContentRenderer({ event, mode = 'full' }: AssertionCont
     return <Kind37515PlacesView event={event} mode={mode} />;
   }
 
+  const payload = parseAssertionPayload(event);
+
   if (mode === 'summary') {
-    const summary = event.content.trim();
+    const summary = getAssertionDescription(event)
+      ?? (payload
+        ? payload.fields.map((field) => `${field.label}: ${field.value}`).join(' · ')
+        : event.content.trim());
 
     return (
-      <p className="text-sm text-muted-foreground break-words line-clamp-2">
+      <p className="whitespace-pre-wrap text-sm text-muted-foreground break-words line-clamp-2">
         {summary || 'No content'}
       </p>
+    );
+  }
+
+  if (payload) {
+    return <AssertionPayloadView payload={payload} />;
+  }
+
+  const description = getAssertionDescription(event);
+
+  // Assertions whose payload lives in tags (NIP-85, listings, addresses) have no content
+  // to render, so show the human-readable description instead of an empty note.
+  if (description && !event.content.trim()) {
+    return (
+      <p className="whitespace-pre-wrap text-sm text-muted-foreground break-words">{description}</p>
     );
   }
 

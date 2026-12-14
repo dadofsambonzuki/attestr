@@ -30,6 +30,8 @@ interface AttestationDetailContentProps {
   assertion?: NostrEvent;
   onUpdated?: () => void;
   initialSection?: 'overview' | 'zaps' | 'comments';
+  /** `dialog` is the compact in-feed modal; `page` is the full attestation detail page. */
+  variant?: 'page' | 'dialog';
 }
 
 const lifecycleActions: { label: string; status: AttestationStatus }[] = [
@@ -39,8 +41,9 @@ const lifecycleActions: { label: string; status: AttestationStatus }[] = [
   { label: 'Revoke', status: 'revoked' },
 ];
 
-export function AttestationDetailContent({ attestation, assertion, onUpdated, initialSection = 'overview' }: AttestationDetailContentProps) {
+export function AttestationDetailContent({ attestation, assertion, onUpdated, initialSection = 'overview', variant = 'page' }: AttestationDetailContentProps) {
   const parsed = parseAttestation(attestation);
+  const isFullPage = variant === 'page';
   const attestationPointer = encodeEventPointer(attestation);
   const attestorNpub = encodeNpub(attestation.pubkey);
   const attestor = useAuthor(attestation.pubkey);
@@ -140,10 +143,12 @@ export function AttestationDetailContent({ attestation, assertion, onUpdated, in
 
   return (
     <div className="mt-2 space-y-6">
-      <div className="rounded-md border bg-muted/30 p-3">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">Attestation event pointer</p>
-        <p className="mt-1 break-all font-mono text-xs text-foreground">{attestationPointer}</p>
-      </div>
+      {isFullPage ? (
+        <div className="rounded-md border bg-muted/30 p-3">
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">Attestation event pointer</p>
+          <p className="mt-1 break-all font-mono text-xs text-foreground">{attestationPointer}</p>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <Badge variant="outline">{formatKind(attestation.kind)}</Badge>
@@ -171,17 +176,19 @@ export function AttestationDetailContent({ attestation, assertion, onUpdated, in
           ) : null}
         </div>
         <div className="space-y-2">
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className={isFullPage ? 'grid gap-2 sm:grid-cols-3' : 'grid gap-2'}>
             <div className="rounded-md border bg-background/80 p-2">
               <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Status</p>
               <div className="mt-1 text-sm break-all">
                 <AttestationStatusLabel status={parsed.status} />
               </div>
             </div>
-            <div className="rounded-md border bg-background/80 p-2">
-              <p className="text-[11px] uppercase tracking-wide text-muted-foreground">d tag</p>
-              <p className="mt-1 text-sm break-all">{dTagValue}</p>
-            </div>
+            {isFullPage ? (
+              <div className="rounded-md border bg-background/80 p-2">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground">d tag</p>
+                <p className="mt-1 text-sm break-all">{dTagValue}</p>
+              </div>
+            ) : null}
           </div>
 
           <div className="grid gap-2 sm:grid-cols-3">
@@ -214,7 +221,12 @@ export function AttestationDetailContent({ attestation, assertion, onUpdated, in
 
       <div className="space-y-3">
         <p className="text-sm font-medium">Assertion</p>
-        <AssertionPreview event={assertion} status={parsed.status} />
+        <AssertionPreview
+          event={assertion}
+          status={parsed.status}
+          showPointer={isFullPage}
+          mode={isFullPage ? 'full' : 'summary'}
+        />
       </div>
 
       <div className="space-y-3 rounded-md border p-4">
