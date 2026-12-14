@@ -116,6 +116,7 @@ function AttestationCard({ event, assertion, onUpdated }: AttestationCardProps) 
   const trustReason = trustedAttestorsQuery.data?.find((entry) => entry.attestorPubkey === event.pubkey);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [initialSection, setInitialSection] = useState<'overview' | 'zaps' | 'comments'>('overview');
+  const message = event.content.trim();
 
   const openDetailAt = (section: 'overview' | 'zaps' | 'comments') => {
     setInitialSection(section);
@@ -125,7 +126,7 @@ function AttestationCard({ event, assertion, onUpdated }: AttestationCardProps) 
   return (
     <>
     <Card
-      className="cursor-pointer border-slate-200 bg-white/90 shadow-sm transition hover:border-slate-300 hover:bg-white"
+      className="flex h-full cursor-pointer flex-col border-slate-200 bg-white/90 shadow-sm transition hover:border-slate-300 hover:bg-white"
       onClick={() => setIsDetailOpen(true)}
     >
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
@@ -143,11 +144,11 @@ function AttestationCard({ event, assertion, onUpdated }: AttestationCardProps) 
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <div className="space-y-3">
-          <p className="line-clamp-2 min-h-[2.5rem] text-sm text-slate-700">{event.content.trim()}</p>
+      <CardContent className="flex grow flex-col gap-4">
+        <div className="flex grow flex-col gap-3">
+          {message ? <p className="line-clamp-2 text-sm text-slate-700">{message}</p> : null}
 
-          <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+          <div className="grow rounded-md border border-slate-200 bg-slate-50/70 p-3">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <AttestationStatusBadge status={parsed.status} />
               {trustReason ? <TrustedBadge trustReason={trustReason} /> : null}
@@ -185,7 +186,7 @@ function AttestationCard({ event, assertion, onUpdated }: AttestationCardProps) 
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <AttestationCardStats
             event={event}
             onCommentsClick={() => openDetailAt('comments')}
